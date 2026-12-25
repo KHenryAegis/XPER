@@ -1,4 +1,5 @@
 """Write the step 07 training and validation jobs for the reported arms."""
+import argparse
 import os
 import json
 import shlex
@@ -37,18 +38,21 @@ def probe(name, model, env_args, think=""):
             f"--out results/probe/{name}.db > results/probe/{name}.log 2>&1 && grep -h '^{{\"model' results/probe/{name}.log")
 
 
-def jobs():
+def jobs(extra_e2_602=False):
     J = []
     def add(name, gpus, cmd, after=()):
         J.append(dict(name=name, gpus=gpus, cmd=cmd, after=list(after)))
     # Order matters: gpu_queue starts jobs in file order.
     # E2 (P0): no injection at total-cost budget
     # Keep the reported tags so that result files can be matched to the paper.
-    for seed in (601, 602, 603):
+    # Only seeds 601 and 603 are in the published E2 cohort. Seed 602 is a separate optional run.
+    for seed in ((602,) if extra_e2_602 else (601, 603)):
         tag = "e2-tel-r3" if seed == 601 else "e2-tel"
         name = "e2-tel-s601-r3" if seed == 601 else f"e2-tel-s{seed}"
         driver = "run_grpo_p1.sh" if seed == 601 else "run_grpo.sh"
         add(name, 4, grpo(tag, TEL_WEAK, seed, budget=88828, script=driver))
+    if extra_e2_602:
+        return J
     # E3 (P0): probes, 1 GPU each
     tel_env, math_env = "--env-workers 24", "--env math --max-steps 12 --max-tokens 2048 --env-workers 48"
     add("math-start", 0, f"cd {ROOT} && [ -f {MATH_WEAK}/xper_init.json ] || {env('math-start')} {PY} "
@@ -76,10 +80,14 @@ def jobs():
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--extra-e2-602", action="store_true",
+                        help="write only the optional E2 seed 602, not part of the paper cohort")
+    args = parser.parse_args()
     BASE.mkdir(parents=True, exist_ok=True)
     (ROOT / "results/probe").mkdir(parents=True, exist_ok=True)
-    out = BASE / "jobs.jsonl"
-    J = jobs()
+    out = BASE / ("jobs_extra_e2_602.jsonl" if args.extra_e2_602 else "jobs.jsonl")
+    J = jobs(extra_e2_602=args.extra_e2_602)
     tmp = out.with_suffix(".tmp")  # atomic: the running queues reread jobs.jsonl every 30 s
     tmp.write_text("".join(json.dumps(j) + "\n" for j in J))
     tmp.replace(out)

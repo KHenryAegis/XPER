@@ -95,7 +95,8 @@ over the listed seeds.
 - **Budgets:** in target environment calls. Self-exploration arms are matched to the source's 44,414 (telecom) and
   10,403 (math) calls. The cohorts of steps 6–7 charge the same target budgets.
 - **Seeds:** 401–403 for self-exploration and transfer SFT, 501–502 for iterated RFT, 601–603 for GRPO and the
-  cohorts, 20261117 for the probe split and draws.
+  cohorts (E2 reports 601 and 603). Probe rollouts use seed 20261117; CPU episode resampling uses seed 20261115
+  over the shipped validation tasks in `data/splits/val_probe_tasks.json`.
 - **Outputs:** rollout stores in `results/<tag>.s<seed>/` and `results/pipeline_*/`; evaluations in
   `results/eval/`, `results/math/`, `results/g1/`; queue logs in `logs/queue/`; checkpoints in `$XPER_HOME/models/xper/`.
 
@@ -108,7 +109,10 @@ over the listed seeds.
   (6), and the math pipelines (2 or 3).
 - **Retries.** Several runs of step 7 failed on shared GPUs and were rerun under new tags (`e4a-tel-r2`,
   `e2-tel-r3`, ...). `scripts/jobs_spec.py` writes the attempt the paper reports for each seed, so a rerun produces
-  the reported tags. A fresh run of E2 seed 602 may finish; the paper reports two completed seeds.
+  the reported tags. E2 seed 602 did not complete in the reported cohort, so the default launcher runs only
+  seeds 601 and 603. To try seed 602 separately after steps 0–2, run
+  `bash experiments/07_alternatives_probe.sh --extra-e2-602`. It uses a separate queue state and is excluded
+  from the paper-cohort evaluation export; its raw evaluation log remains available.
 - **One repaired shard.** In math real-source seed 603, one final-round shard failed to persist a lone Unicode
   surrogate (§5.4). It was resampled once with the same policy and seeds by a one-off script that is not part of
   this release; the encoding fix is in the released code (`tests/test_unicode_actions.py`), and the compact records include its call bounds. Table 3 charges the conservative 11,236 calls (†).

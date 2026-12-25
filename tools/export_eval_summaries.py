@@ -21,7 +21,7 @@ REPORTED = {
                                    r"math-4b-inst", r"math-8b-instruct", r"math-8b-base-eos"],
     "Table 3 / Figure 4 (cold-start injection)": [r"td(0|100)-s60[123]", r"sc-math-(none|real)-s60[123]",
                                                   r"sc-math-headroom"],
-    "Table 3 lower block (alternatives)": [r"e2-tel(-r[23])?-s60[123]", r"e4a-tel(-r2)?-s60[123]",
+    "Table 3 lower block (alternatives)": [r"e2-tel(-r[23])?-s60[13]", r"e4a-tel(-r2)?-s60[123]",
                                            r"e4b-tel(-r2)?-s60[123]", r"e5-tel(-r2)?-s60[123]"],
     "Tables 4-5 (dose and information controls)": [r"td(5|20)-s60[12]", r"sc-tel-(obs_mask|schema_random)-s60[12]"],
     "Section 6.1 (uncapped exploratory controls)": [r"tp-(mismatch|shuffle)-s60[12]"],

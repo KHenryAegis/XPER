@@ -127,7 +127,7 @@ TEST_BEST = {"telecom weak": "transfer SFT", "telecom strong": "transfer ICL",
 
 
 def decide(tgt, src):
-    """tgt/src: lists of episodes; the paper's rule with the pre-registered format threshold."""
+    """tgt/src: lists of episodes; the diagnostic rule with the format threshold fixed before inspecting validation outcomes."""
     bad = sum(e[2] for e in tgt) / max(1, sum(e[1] + e[2] for e in tgt))
     if bad >= FMT_THRESHOLD:
         return "transfer SFT"
